@@ -1,7 +1,8 @@
-import { Box, Grid, Typography } from '@mui/material';
+import { Alert, Box, Grid, Typography } from '@mui/material';
 import { useState } from 'react';
 import AlertUI from './AlertUI';
 import ChartUI from './components/ChartUI';
+import CurrentUI from './components/CurrentUI';
 import IndicatorUI from './components/IndicatorUI';
 import TableUI from './components/TableUI';
 import useFetchData from './hooks/useFetchdata';
@@ -9,6 +10,10 @@ import SelectorUI from './SelectorUI';
 import HeaderUI from './Typography';
 
 import './App.css';
+
+function range(values: number[] | undefined, unit: string) {
+  return values ? `Entre ${Math.min(...values)} y ${Math.max(...values)} ${unit} en 24 h` : 'Sin datos';
+}
 
 function App() {
   const [selectedOption, setSelectedOption] = useState('Guayaquil');
@@ -31,81 +36,43 @@ function App() {
           <HeaderUI cityName={cityName} updatedAt={data?.current.time} />
         </Grid>
 
-        <Grid
-          size={{ xs: 12, md: 4 }}
-          container
-          sx={{
-            justifyContent: { xs: 'flex-start', md: 'flex-end' },
-            alignItems: 'center',
-          }}
-        >
-          <AlertUI description="No se preveen lluvias." />
+        <Grid size={{ xs: 12, md: 4 }} sx={{ alignSelf: 'center' }}>
+          {data && <AlertUI data={data} />}
+          {error && <Alert severity="error">{error}</Alert>}
         </Grid>
 
         <Grid size={{ xs: 12 }}>
           <SelectorUI cities={cities} isLoading={loading} selected={selectedOption} onSelect={setSelectedOption} />
         </Grid>
 
-        <Grid container size={{ xs: 12 }} spacing={2.5}>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <IndicatorUI
-              title="Temperatura (2m)"
-              description={
-                loading
-                  ? 'Cargando...'
-                  : error
-                    ? `Error: ${error}`
-                    : data
-                      ? `${data.current.temperature_2m} ${data.current_units.temperature_2m}`
-                      : 'No hay datos disponibles'
-              }
-            />
-          </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <CurrentUI data={data} isLoading={loading} />
+        </Grid>
 
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <IndicatorUI
-              title="Sensacion termica"
-              description={
-                loading
-                  ? 'Cargando...'
-                  : error
-                    ? `Error: ${error}`
-                    : data
-                      ? `${data.current.apparent_temperature} ${data.current_units.apparent_temperature}`
-                      : 'No hay datos disponibles'
-              }
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <IndicatorUI
-              title="Velocidad del viento"
-              description={
-                loading
-                  ? 'Cargando...'
-                  : error
-                    ? `Error: ${error}`
-                    : data
-                      ? `${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`
-                      : 'No hay datos disponibles'
-              }
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Box className="indicator-list">
             <IndicatorUI
               title="Humedad relativa"
-              description={
-                loading
-                  ? 'Cargando...'
-                  : error
-                    ? `Error: ${error}`
-                    : data
-                      ? `${data.current.relative_humidity_2m} ${data.current_units.relative_humidity_2m}`
-                      : 'No hay datos disponibles'
-              }
+              value={data && String(data.current.relative_humidity_2m)}
+              unit="%"
+              detail={range(data?.hourly.relative_humidity_2m, '%')}
+              isLoading={loading}
             />
-          </Grid>
+            <IndicatorUI
+              title="Viento"
+              value={data && String(data.current.wind_speed_10m)}
+              unit="km/h"
+              detail={range(data?.hourly.wind_speed_10m, 'km/h')}
+              isLoading={loading}
+            />
+            <IndicatorUI
+              title="Sensación térmica"
+              value={data && String(data.current.apparent_temperature)}
+              unit="°C"
+              detail={range(data?.hourly.apparent_temperature, '°C')}
+              isLoading={loading}
+            />
+          </Box>
         </Grid>
 
         <Grid size={{ xs: 12 }}>

@@ -15,7 +15,7 @@ const URL =
   'https://api.open-meteo.com/v1/forecast' +
   `?latitude=${CITIES.map((city) => city.latitude).join(',')}` +
   `&longitude=${CITIES.map((city) => city.longitude).join(',')}` +
-  `&hourly=${VARIABLES}&current=${VARIABLES}&timezone=America%2FGuayaquil`;
+  `&hourly=${VARIABLES},precipitation_probability&current=${VARIABLES},weather_code&timezone=America%2FGuayaquil`;
 
 // La API devuelve las horas desde las 00:00; se conservan las 24 a partir de la hora actual.
 function fromCurrentHour(response: OpenMeteoResponse): OpenMeteoResponse {
@@ -32,6 +32,7 @@ function fromCurrentHour(response: OpenMeteoResponse): OpenMeteoResponse {
       relative_humidity_2m: next24(hourly.relative_humidity_2m),
       apparent_temperature: next24(hourly.apparent_temperature),
       wind_speed_10m: next24(hourly.wind_speed_10m),
+      precipitation_probability: next24(hourly.precipitation_probability),
     },
   };
 }

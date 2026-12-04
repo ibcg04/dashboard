@@ -111,3 +111,123 @@
     padding: 20px;
   }
 }
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+}
+
+.hero-temp {
+  font-size: 47px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-condition {
+  font-size: 18px;
+}
+
+.hero-hours {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-hours li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-hours li:first-child {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.hero-hours strong {
+  font-size: 20px;
+}
+
+.hero-note {
+  color: var(--hero-muted);
+  font-size: 13px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.indicator-list {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+}
+
+.indicator {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.indicator-title {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.indicator-value {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--text-h);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicator-value small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.indicator-detail {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 20px;
+  }
+
+  .hero-hours {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
