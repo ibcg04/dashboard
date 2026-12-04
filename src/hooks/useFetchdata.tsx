@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
+import { CITIES } from '../cities';
 import type { OpenMeteoResponse } from '../types/DashboardTypes';
 
 interface FetchState {
   data: OpenMeteoResponse | undefined;
+  cities: OpenMeteoResponse[] | undefined;
   loading: boolean;
   error: string | undefined;
 }
 
-const CITY_COORDS: Record<string, { latitude: number; longitude: number }> = {
-  Guayaquil: { latitude: -2.1962, longitude: -79.8862 },
-  Quito: { latitude: -0.1807, longitude: -78.4678 },
-  Manta: { latitude: -0.9471, longitude: -80.7089 },
-  Cuenca: { latitude: -2.9006, longitude: -79.0045 },
-};
+const VARIABLES = 'temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature';
+
+const URL =
+  'https://api.open-meteo.com/v1/forecast' +
+  `?latitude=${CITIES.map((city) => city.latitude).join(',')}` +
+  `&longitude=${CITIES.map((city) => city.longitude).join(',')}` +
+  `&hourly=${VARIABLES}&current=${VARIABLES}&timezone=America%2FGuayaquil`;
 
 // La API devuelve las horas desde las 00:00; se conservan las 24 a partir de la hora actual.
 function fromCurrentHour(response: OpenMeteoResponse): OpenMeteoResponse {
@@ -33,40 +36,37 @@ function fromCurrentHour(response: OpenMeteoResponse): OpenMeteoResponse {
   };
 }
 
-export default function useFetchData(selectedOption: string | null): FetchState {
-  const [data, setData] = useState<OpenMeteoResponse | undefined>(undefined);
+// Una sola petición trae las cuatro ciudades, así cambiar de ciudad es instantáneo.
+export default function useFetchData(selectedCity: string): FetchState {
+  const [cities, setCities] = useState<OpenMeteoResponse[] | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
-    const cityConfig = selectedOption != null ? CITY_COORDS[selectedOption] : CITY_COORDS.Guayaquil;
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cityConfig.latitude}&longitude=${cityConfig.longitude}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&current=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&timezone=America%2FGuayaquil`;
 
     const fetchData = async () => {
       try {
-        setLoading(true);
-        setError(undefined);
-
-        const response = await fetch(url, { signal: controller.signal });
+        const response = await fetch(URL, { signal: controller.signal });
 
         if (!response.ok) {
-          throw new Error('No se pudo obtener el pronostico del clima.');
+          throw new Error('No se pudo obtener el pronóstico del clima.');
         }
 
-        const jsonData: OpenMeteoResponse = await response.json();
-        setData(fromCurrentHour(jsonData));
+        const jsonData: OpenMeteoResponse[] = await response.json();
+        setCities(jsonData.map(fromCurrentHour));
+        setError(undefined);
+        setLoading(false);
       } catch (fetchError) {
-        if (fetchError instanceof DOMException && fetchError.name === 'AbortError') {
+        if (controller.signal.aborted) {
           return;
         }
 
         setError(
           fetchError instanceof Error
             ? fetchError.message
-            : 'Ocurrio un error inesperado al cargar los datos.',
+            : 'Ocurrió un error inesperado al cargar los datos.',
         );
-      } finally {
         setLoading(false);
       }
     };
@@ -74,7 +74,9 @@ export default function useFetchData(selectedOption: string | null): FetchState 
     fetchData();
 
     return () => controller.abort();
-  }, [selectedOption]);
+  }, []);
 
-  return { data, loading, error };
+  const data = cities?.[CITIES.findIndex((city) => city.name === selectedCity)];
+
+  return { data, cities, loading, error };
 }

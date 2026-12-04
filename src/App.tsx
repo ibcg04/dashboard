@@ -11,9 +11,9 @@ import HeaderUI from './Typography';
 import './App.css';
 
 function App() {
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const { data, loading, error } = useFetchData(selectedOption);
-  const cityName = selectedOption ?? 'Guayaquil';
+  const [selectedOption, setSelectedOption] = useState('Guayaquil');
+  const { data, cities, loading, error } = useFetchData(selectedOption);
+  const cityName = selectedOption;
 
   return (
     <Box className="dashboard-shell">
@@ -28,7 +28,7 @@ function App() {
         }}
       >
         <Grid size={{ xs: 12, md: 8 }}>
-          <HeaderUI cityName={cityName} />
+          <HeaderUI cityName={cityName} updatedAt={data?.current.time} />
         </Grid>
 
         <Grid
@@ -42,16 +42,11 @@ function App() {
           <AlertUI description="No se preveen lluvias." />
         </Grid>
 
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Box className="dashboard-panel selector-panel">
-            <Typography variant="overline" component="p" sx={{ color: 'var(--muted)', fontWeight: 700 }}>
-              Ubicacion
-            </Typography>
-            <SelectorUI onOptionSelect={setSelectedOption} />
-          </Box>
+        <Grid size={{ xs: 12 }}>
+          <SelectorUI cities={cities} isLoading={loading} selected={selectedOption} onSelect={setSelectedOption} />
         </Grid>
 
-        <Grid container size={{ xs: 12, md: 8 }} spacing={2.5}>
+        <Grid container size={{ xs: 12 }} spacing={2.5}>
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <IndicatorUI
               title="Temperatura (2m)"

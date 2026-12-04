@@ -1,46 +1,18 @@
-import Typography from '@mui/material/Typography';
-
 interface HeaderUIProps {
     cityName: string;
+    updatedAt: string | undefined;
 }
 
-export default function HeaderUI({ cityName }: HeaderUIProps) {
+export default function HeaderUI({ cityName, updatedAt }: HeaderUIProps) {
     return (
-        <>
-            <Typography
-                variant="overline"
-                component="p"
-                sx={{
-                    color: 'var(--accent)',
-                    fontWeight: 800,
-                    letterSpacing: 1,
-                    mb: 0.5,
-                }}
-            >
-                Open-Meteo Dashboard
-            </Typography>
-            <Typography
-                variant="h2"
-                component="h1"
-                sx={{
-                    fontWeight: 900,
-                    color: 'var(--text-h)',
-                    lineHeight: 1.05,
-                }}
-            >
-                Clima actual en {cityName}
-            </Typography>
-            <Typography
-                component="p"
-                sx={{
-                    color: 'var(--text)',
-                    maxWidth: 640,
-                    mt: 1.5,
-                    lineHeight: 1.6,
-                }}
-            >
-                Indicadores, pronostico por hora y comparacion visual de temperatura, sensacion termica, humedad y viento.
-            </Typography>
-        </>
+        <header className="app-header">
+            <img src={`${import.meta.env.BASE_URL}dash.png`} alt="" width={48} height={48} />
+            <div>
+                <h1>Clima en {cityName}</h1>
+                <p>
+                    {updatedAt ? `Actualizado a las ${updatedAt.slice(11, 16)}` : 'Consultando Open-Meteo'}
+                </p>
+            </div>
+        </header>
     );
 }
