@@ -1,4 +1,4 @@
-import { Alert, Box, Grid, Typography } from '@mui/material';
+import { Alert, Box } from '@mui/material';
 import { useState } from 'react';
 import AlertUI from './AlertUI';
 import ChartUI from './components/ChartUI';
@@ -16,91 +16,57 @@ function range(values: number[] | undefined, unit: string) {
 }
 
 function App() {
-  const [selectedOption, setSelectedOption] = useState('Guayaquil');
-  const { data, cities, loading, error } = useFetchData(selectedOption);
-  const cityName = selectedOption;
+  const [selectedCity, setSelectedCity] = useState('Guayaquil');
+  const { data, cities, loading, error } = useFetchData(selectedCity);
 
   return (
-    <Box className="dashboard-shell">
-      <Grid
-        container
-        spacing={3}
-        sx={{
-          minHeight: '100vh',
-          p: { xs: 2, sm: 3, md: 4 },
-          justifyContent: 'flex-start',
-          alignItems: 'stretch',
-        }}
-      >
-        <Grid size={{ xs: 12, md: 8 }}>
-          <HeaderUI cityName={cityName} updatedAt={data?.current.time} />
-        </Grid>
+    <Box component="main" className="dashboard-shell">
+      <div className="top-bar">
+        <HeaderUI cityName={selectedCity} updatedAt={data?.current.time} />
+        {data && <AlertUI data={data} />}
+        {error && <Alert severity="error">{error}</Alert>}
+      </div>
 
-        <Grid size={{ xs: 12, md: 4 }} sx={{ alignSelf: 'center' }}>
-          {data && <AlertUI data={data} />}
-          {error && <Alert severity="error">{error}</Alert>}
-        </Grid>
+      <SelectorUI cities={cities} isLoading={loading} selected={selectedCity} onSelect={setSelectedCity} />
 
-        <Grid size={{ xs: 12 }}>
-          <SelectorUI cities={cities} isLoading={loading} selected={selectedOption} onSelect={setSelectedOption} />
-        </Grid>
+      <div className="overview">
+        <CurrentUI data={data} isLoading={loading} />
+        <div className="indicator-list">
+          <IndicatorUI
+            title="Humedad relativa"
+            value={data && String(data.current.relative_humidity_2m)}
+            unit="%"
+            detail={range(data?.hourly.relative_humidity_2m, '%')}
+            isLoading={loading}
+          />
+          <IndicatorUI
+            title="Viento"
+            value={data && String(data.current.wind_speed_10m)}
+            unit="km/h"
+            detail={range(data?.hourly.wind_speed_10m, 'km/h')}
+            isLoading={loading}
+          />
+          <IndicatorUI
+            title="Sensación térmica"
+            value={data && String(data.current.apparent_temperature)}
+            unit="°C"
+            detail={range(data?.hourly.apparent_temperature, '°C')}
+            isLoading={loading}
+          />
+        </div>
+      </div>
 
-        <Grid size={{ xs: 12, md: 8 }}>
-          <CurrentUI data={data} isLoading={loading} />
-        </Grid>
+      <section className="dashboard-panel">
+        <ChartUI data={data} isLoading={loading} error={error} />
+      </section>
 
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Box className="indicator-list">
-            <IndicatorUI
-              title="Humedad relativa"
-              value={data && String(data.current.relative_humidity_2m)}
-              unit="%"
-              detail={range(data?.hourly.relative_humidity_2m, '%')}
-              isLoading={loading}
-            />
-            <IndicatorUI
-              title="Viento"
-              value={data && String(data.current.wind_speed_10m)}
-              unit="km/h"
-              detail={range(data?.hourly.wind_speed_10m, 'km/h')}
-              isLoading={loading}
-            />
-            <IndicatorUI
-              title="Sensación térmica"
-              value={data && String(data.current.apparent_temperature)}
-              unit="°C"
-              detail={range(data?.hourly.apparent_temperature, '°C')}
-              isLoading={loading}
-            />
-          </Box>
-        </Grid>
+      <section className="dashboard-panel">
+        <TableUI data={data} isLoading={loading} error={error} />
+      </section>
 
-        <Grid size={{ xs: 12 }}>
-          <Box className="dashboard-panel chart-panel">
-            <ChartUI data={data} isLoading={loading} error={error} />
-          </Box>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Box className="dashboard-panel">
-            <TableUI data={data} isLoading={loading} error={error} />
-          </Box>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Box className="dashboard-panel info-panel">
-            <Typography variant="overline" component="p" sx={{ color: 'var(--muted)', fontWeight: 700 }}>
-              Resumen
-            </Typography>
-            <Typography variant="h5" component="h2" sx={{ color: 'var(--text-h)', fontWeight: 800, mb: 1 }}>
-              Datos en tiempo real
-            </Typography>
-            <Typography component="p" sx={{ color: 'var(--text)', lineHeight: 1.65 }}>
-              La tabla y el grafico se actualizan con los datos horarios de Open-Meteo para {cityName}.
-            </Typography>
-          </Box>
-        </Grid>
-      </Grid>
+      <footer>
+        Datos de <a href="https://open-meteo.com/">Open-Meteo</a>
+      </footer>
     </Box>
   );
 }
