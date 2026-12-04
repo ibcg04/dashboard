@@ -30,7 +30,7 @@ export default function CurrentUI({ data, isLoading }: CurrentUIProps) {
             </p>
             <p className="hero-condition">
                {data
-                  ? `${describeWeather(data.current.weather_code)}, se siente como ${data.current.apparent_temperature}°C`
+                  ? describeWeather(data.current.weather_code)
                   : 'Sin datos por ahora'}
             </p>
          </div>

@@ -15,5 +15,6 @@ export function buildTheme(dark: boolean) {
     },
     typography: { fontFamily: FONT },
     shape: { borderRadius: 12 },
+    components: { MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', paddingInline: 14 } } } },
   });
 }

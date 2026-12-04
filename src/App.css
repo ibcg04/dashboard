@@ -53,10 +53,6 @@ footer a {
   .dashboard-panel {
     padding: 16px;
   }
-
-  .app-header h1 {
-    font-size: 24px;
-  }
 }
 
 .app-header {
@@ -286,4 +282,10 @@ footer a {
 .panel-header h2 {
   font-size: 20px;
   font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .app-header h1 {
+    font-size: 24px;
+  }
 }
