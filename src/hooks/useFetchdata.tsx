@@ -14,6 +14,25 @@ const CITY_COORDS: Record<string, { latitude: number; longitude: number }> = {
   Cuenca: { latitude: -2.9006, longitude: -79.0045 },
 };
 
+// La API devuelve las horas desde las 00:00; se conservan las 24 a partir de la hora actual.
+function fromCurrentHour(response: OpenMeteoResponse): OpenMeteoResponse {
+  const currentHour = `${response.current.time.slice(0, 13)}:00`;
+  const start = Math.max(response.hourly.time.indexOf(currentHour), 0);
+  const next24 = <T,>(values: T[]) => values.slice(start, start + 24);
+  const { hourly } = response;
+
+  return {
+    ...response,
+    hourly: {
+      time: next24(hourly.time),
+      temperature_2m: next24(hourly.temperature_2m),
+      relative_humidity_2m: next24(hourly.relative_humidity_2m),
+      apparent_temperature: next24(hourly.apparent_temperature),
+      wind_speed_10m: next24(hourly.wind_speed_10m),
+    },
+  };
+}
+
 export default function useFetchData(selectedOption: string | null): FetchState {
   const [data, setData] = useState<OpenMeteoResponse | undefined>(undefined);
   const [loading, setLoading] = useState(true);
@@ -22,7 +41,7 @@ export default function useFetchData(selectedOption: string | null): FetchState 
   useEffect(() => {
     const controller = new AbortController();
     const cityConfig = selectedOption != null ? CITY_COORDS[selectedOption] : CITY_COORDS.Guayaquil;
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cityConfig.latitude}&longitude=${cityConfig.longitude}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&current=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cityConfig.latitude}&longitude=${cityConfig.longitude}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&current=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&timezone=America%2FGuayaquil`;
 
     const fetchData = async () => {
       try {
@@ -36,7 +55,7 @@ export default function useFetchData(selectedOption: string | null): FetchState 
         }
 
         const jsonData: OpenMeteoResponse = await response.json();
-        setData(jsonData);
+        setData(fromCurrentHour(jsonData));
       } catch (fetchError) {
         if (fetchError instanceof DOMException && fetchError.name === 'AbortError') {
           return;
