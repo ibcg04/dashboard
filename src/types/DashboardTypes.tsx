@@ -22,6 +22,7 @@ export interface CurrentUnits {
 }
 
 export interface Current {
+  weather_code: number
   time: string
   interval: number
   temperature_2m: number
@@ -39,6 +40,7 @@ export interface HourlyUnits {
 }
 
 export interface Hourly {
+  precipitation_probability: number[]
   time: string[]
   temperature_2m: number[]
   relative_humidity_2m: number[]

@@ -9,15 +9,17 @@ El proyecto permite consultar el clima de distintas ciudades de Ecuador mediante
 ## Funcionalidades
 
 - Consulta asincronica a la API de Open-Meteo.
-- Selector de ciudad para cambiar el contenido mostrado.
+- Tarjetas de ciudad con la temperatura actual para cambiar el contenido mostrado.
 - Indicadores con datos actuales de temperatura, sensacion termica, viento y humedad.
 - Tabla con datos horarios cargados desde la API.
-- Grafico de lineas con temperatura y sensacion termica por hora.
+- Grafico de lineas por hora: temperatura y sensacion termica, humedad o viento.
+- Aviso de lluvia segun la probabilidad de las proximas 24 horas.
+- Modo claro y oscuro segun el sistema.
 - Estados de carga y error para mejorar la experiencia de usuario.
 
 ## Componentes Principales
 
-- `SelectorUI`: permite seleccionar la ciudad que se desea consultar.
+- `SelectorUI`: muestra las ciudades y permite seleccionar la que se desea consultar.
 - `useFetchData`: hook encargado de realizar la peticion a Open-Meteo y manejar los estados de carga, error y datos.
 - `IndicatorUI`: muestra indicadores resumidos del clima actual.
 - `TableUI`: presenta datos horarios en una tabla usando `DataGrid`.
@@ -26,8 +28,8 @@ El proyecto permite consultar el clima de distintas ciudades de Ecuador mediante
 ## Flujo de Datos
 
 1. El usuario selecciona una ciudad en el componente `SelectorUI`.
-2. `App` guarda la ciudad seleccionada en el estado `selectedOption`.
-3. El hook `useFetchData` recibe la ciudad y hace una peticion a la API de Open-Meteo.
+2. `App` guarda la ciudad seleccionada en el estado `selectedCity`.
+3. El hook `useFetchData` pide las cuatro ciudades en una sola peticion y devuelve la seleccionada.
 4. Los datos obtenidos se pasan a los indicadores, la tabla y el grafico.
 5. Cuando se cambia la ciudad, los componentes se actualizan con la nueva informacion.
 
@@ -45,6 +47,8 @@ Variables consultadas:
 - `relative_humidity_2m`
 - `wind_speed_10m`
 - `apparent_temperature`
+- `precipitation_probability`
+- `weather_code`
 
 ## Instalacion y Ejecucion
 
